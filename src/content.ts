@@ -159,7 +159,7 @@ export const CONTENT = {
     salutation: "Pransi,",
     paragraphs: [
       "Minsan nakakagulat pa rin isipin na 2 years na pala. Ang dami nang nagbago since we started talking, pero somehow ikaw pa rin yung taong laging ang gaan kausap at ang saya kasama.",
-      "Seeing everything you went through and achieved this 2026, from the tiring days hanggang sa mga moments na sobrang deserve mong i-celebrate, made me even more proud of the person you're becoming. Thank you for letting me be around for those memories, kahit sa mga simpleng food trip, matcha runs, o random late night kwentuhan lang.",
+      "Seeing everything you went through and achieved this 2026, from the tiring days hanggang sa mga moments na sobrang deserve mong i-celebrate, made me even more proud of the person you're becoming. Thank you for letting me be around for those memories, kahit sa mga simpleng food trip, matcha runs, o random kwentuhan lang.",
       "After two years, walang nagbago sa intentions ko for you. Still sincere, still patient, and still grateful every single time I get to spend time with you. Walang madalian, I just genuinely appreciate having you in my life.",
       "Para sa 2027, wish ko lang na maging kinder ang taon na ito sayo. Sana palagi kang may peace of mind, good health, genuine laughs, and everything your heart is hoping for. Wherever this year takes you, nandito lang ako palagi.",
       "Cheers to another year with you, Pransi...",
