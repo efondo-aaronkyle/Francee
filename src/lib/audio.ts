@@ -121,6 +121,7 @@ export class AmbientSoundEngine {
   private audible = false;
   private wantsSound = true;
   private fadeTimer: number | undefined;
+  private verifyTimer: number | undefined;
   private disposed = false;
 
   constructor(
@@ -143,10 +144,14 @@ export class AmbientSoundEngine {
     this.onPlaybackChange?.(next);
   }
 
-  private clearFadeTimer(): void {
+  private clearTimers(): void {
     if (this.fadeTimer !== undefined) {
       window.clearTimeout(this.fadeTimer);
       this.fadeTimer = undefined;
+    }
+    if (this.verifyTimer !== undefined) {
+      window.clearTimeout(this.verifyTimer);
+      this.verifyTimer = undefined;
     }
   }
 
@@ -173,7 +178,7 @@ export class AmbientSoundEngine {
   }
 
   private fadeDesktopYouTubeVolume(targetVol: number): void {
-    this.clearFadeTimer();
+    this.clearTimers();
     const player = this.ytPlayer;
     if (!player) return;
 
@@ -265,15 +270,9 @@ export class AmbientSoundEngine {
 
             if (ios) {
               // Warm-start muted on iOS so the pipeline is decoded and ready for synchronous unMute() on first tap.
+              // Do NOT set audible = true here because async onReady is not an iOS user gesture.
               player.mute();
               player.playVideo();
-              if (this.ytPendingPlay && this.wantsSound) {
-                this.ytPendingPlay = false;
-                player.unMute();
-                player.setVolume(100);
-                player.playVideo();
-                this.setAudible(true);
-              }
             } else if (this.wantsSound) {
               this.ytPendingPlay = false;
               player.unMute();
@@ -376,7 +375,7 @@ export class AmbientSoundEngine {
    */
   public startSync(): void {
     this.wantsSound = true;
-    this.clearFadeTimer();
+    this.clearTimers();
 
     // 1. Local MP3 (100% native synchronous unlock on iOS Safari & Chrome)
     if (this.src) {
@@ -391,24 +390,36 @@ export class AmbientSoundEngine {
             if (this.wantsSound) this.setAudible(true);
           })
           .catch(() => {
-            // Autoplay blocked before gesture; will retry on next click/touchend
+            this.setAudible(false);
           });
       }
       return;
     }
 
-    // 2. Official YouTube IFrame Player (synchronous unMute + playVideo)
+    // 2. Official YouTube IFrame Player (synchronous playVideo + unMute)
     if (this.youtubeId && !this.ytFailed) {
       if (this.ytPlayer && this.ytReady) {
         try {
-          this.ytPlayer.unMute();
+          const player = this.ytPlayer;
+          player.playVideo();
+          player.unMute();
           if (isIOSDevice()) {
-            this.ytPlayer.setVolume(100);
+            player.setVolume(100);
           } else {
             this.fadeDesktopYouTubeVolume(52);
           }
-          this.ytPlayer.playVideo();
           this.setAudible(true);
+
+          // Verify 350ms later that iOS actually accepted the unmute/play; if not, keep audible=false so next tap unlocks automatically.
+          this.verifyTimer = window.setTimeout(() => {
+            if (this.disposed || !this.wantsSound || !this.ytPlayer) return;
+            const muted = this.ytPlayer.isMuted?.() ?? false;
+            const state = this.ytPlayer.getPlayerState?.();
+            const playingOrBuffering = state === 1 || state === 3;
+            if (muted || !playingOrBuffering) {
+              this.setAudible(false);
+            }
+          }, 350);
           return;
         } catch {
           // Fall through to synth
@@ -426,7 +437,7 @@ export class AmbientSoundEngine {
 
   public stop(): void {
     this.wantsSound = false;
-    this.clearFadeTimer();
+    this.clearTimers();
     this.ytPendingPlay = false;
     this.setAudible(false);
 
@@ -458,7 +469,7 @@ export class AmbientSoundEngine {
   public dispose(): void {
     this.disposed = true;
     this.wantsSound = false;
-    this.clearFadeTimer();
+    this.clearTimers();
     this.ytPendingPlay = false;
     this.audible = false;
 
