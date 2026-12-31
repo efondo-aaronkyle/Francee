@@ -272,12 +272,14 @@ export class AmbientSoundEngine {
                 player.unMute();
                 player.setVolume(100);
                 player.playVideo();
+                this.setAudible(true);
               }
             } else if (this.wantsSound) {
               this.ytPendingPlay = false;
               player.unMute();
               player.playVideo();
               this.fadeDesktopYouTubeVolume(52);
+              this.setAudible(true);
             }
           },
           onStateChange: ({ data, target: player }) => {
@@ -406,6 +408,7 @@ export class AmbientSoundEngine {
             this.fadeDesktopYouTubeVolume(52);
           }
           this.ytPlayer.playVideo();
+          this.setAudible(true);
           return;
         } catch {
           // Fall through to synth
