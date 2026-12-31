@@ -47,7 +47,7 @@ function ExperienceInner() {
   }, [wishOpened]);
 
   const handleOpen = useCallback(() => {
-    void sound.ensureStarted();
+    sound.unlockSync();
     setPhase("journey");
     window.scrollTo(0, 0);
     window.setTimeout(() => mainRef.current?.focus({ preventScroll: true }), 50);
