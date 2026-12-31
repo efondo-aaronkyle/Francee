@@ -209,35 +209,45 @@ body.has-smooth-cursor * {
   -webkit-mask-image: radial-gradient(75% 68% at 50% 48%, rgba(0, 0, 0, 0.9) 18%, transparent 86%);
 }
 
-/* ReUI-inspired whisper-quiet vertical Chapter Scrollspy (desktop only) */
+/* ReUI-inspired whisper-quiet Chapter Scrollspy (top dot pill on mobile/tablet, left rail on desktop) */
 .scrollspy {
-  display: none;
+  display: block;
   position: fixed;
-  left: max(1rem, env(safe-area-inset-left));
-  top: 50%;
-  transform: translateY(-50%);
+  top: max(0.85rem, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 45;
-  transition: opacity 0.6s var(--ease);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--plum) 18%, transparent);
+  background: color-mix(in srgb, var(--ivory) 86%, transparent);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.6s var(--ease), background-color 0.4s var(--ease), border-color 0.4s var(--ease);
 }
 
-@media (min-width: 1120px) {
-  .scrollspy {
-    display: block;
-  }
+.scrollspy.is-dark {
+  border-color: color-mix(in srgb, var(--champagne) 24%, transparent);
+  background: color-mix(in srgb, var(--night) 76%, transparent);
+}
+
+html[data-perf="lite"] .scrollspy {
+  backdrop-filter: none;
 }
 
 .scrollspy__list {
   display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.15rem;
 }
 
 .scrollspy__btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  min-height: 2rem;
-  padding: 0.25rem 0.5rem 0.25rem 0.35rem;
+  justify-content: center;
+  min-width: 1.9rem;
+  min-height: 1.9rem;
+  padding: 0.25rem;
   border: 0;
   background: transparent;
   color: color-mix(in srgb, var(--plum) 72%, transparent);
@@ -255,25 +265,20 @@ body.has-smooth-cursor * {
   border-radius: 999px;
   background: currentColor;
   opacity: 0.45;
-  transition: transform 0.35s var(--ease), opacity 0.35s var(--ease), background-color 0.35s var(--ease);
+  transition: width 0.35s var(--ease), transform 0.35s var(--ease), opacity 0.35s var(--ease), background-color 0.35s var(--ease);
 }
 
 .scrollspy__label {
+  display: none;
   opacity: 0;
   transform: translateX(-4px);
   transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
   pointer-events: none;
 }
 
-.scrollspy__btn:hover .scrollspy__label,
-.scrollspy__btn:focus-visible .scrollspy__label {
-  opacity: 1;
-  transform: translateX(0);
-}
-
 .scrollspy__btn.is-active .scrollspy__dot {
   opacity: 1;
-  transform: scale(1.45);
+  width: 16px;
   background: var(--plum);
 }
 
@@ -283,6 +288,53 @@ body.has-smooth-cursor * {
 
 .scrollspy.is-dark .scrollspy__btn.is-active .scrollspy__dot {
   background: var(--champagne);
+}
+
+@media (min-width: 1024px) {
+  .scrollspy {
+    top: 50%;
+    left: max(1rem, env(safe-area-inset-left));
+    transform: translateY(-50%);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  .scrollspy.is-dark {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .scrollspy__list {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .scrollspy__btn {
+    justify-content: flex-start;
+    gap: 0.6rem;
+    min-width: auto;
+    min-height: 2rem;
+    padding: 0.25rem 0.5rem 0.25rem 0.35rem;
+  }
+
+  .scrollspy__label {
+    display: inline;
+  }
+
+  .scrollspy__btn:hover .scrollspy__label,
+  .scrollspy__btn:focus-visible .scrollspy__label {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .scrollspy__btn.is-active .scrollspy__dot {
+    width: 6px;
+    transform: scale(1.45);
+  }
 }
 
 /* ==========================================
